@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réservation - Restaurant Salma</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --olive: #6b8e23;
+            --olive-dark: #556b2f;
+            --olive-deeper: #4a5f1f;
+            --gold: #ffd700;
+            --gold-light: #ffed4a;
+            --cream: #f8f5f0;
+            --cream-dark: #e8e1d9;
+            --brown: #2d1b14;
+            --brown-mid: #5d4037;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f7f3ee 0%, #e9e4db 50%, #f0e9de 100%);
+            min-height: 100vh;
+            color: var(--brown);
+        }
+
+        /* ── HEADER ── */
+        header {
+            background: linear-gradient(135deg, var(--olive) 0%, var(--olive-dark) 50%, var(--olive-deeper) 100%);
+            color: white;
+            text-align: center;
+            padding: 2.5rem 1rem;
+            box-shadow: 0 8px 25px rgba(107,142,35,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        header h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            position: relative;
+            z-index: 1;
+        }
+
+        header p {
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── NAV ── */
+        nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            background: rgba(62, 77, 34, 0.95);
+            padding: 1rem 0;
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        nav a {
+            color: var(--gold);
+            padding: 0.8rem 1.5rem;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 25px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        nav a:hover, nav a.active {
+            background: rgba(255,215,0,0.2);
+            color: var(--brown);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,215,0,0.4);
+        }
+
+        /* ── MAIN CONTAINER ── */
+        .page-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .page-title {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            text-align: center;
+            color: var(--olive);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            animation: fadeInUp 0.6s ease both;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: var(--brown-mid);
+            font-size: 1.15rem;
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.6s ease 0.1s both;
+        }
+
+        .page-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            margin: 1rem auto 0;
+            border-radius: 2px;
+        }
+
+        /* ── GRID LAYOUT ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        /* ── FORM CARD ── */
+        .form-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 25px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 40px rgba(107,142,35,0.15);
+            border: 1px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+            border-radius: 25px 25px 0 0;
+        }
+
+        .form-section-title {
+            font-size: 1.4rem;
+            color: var(--olive);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        /* ── FORM FIELDS ── */
+        .field-group {
+            margin-bottom: 1.4rem;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--olive-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.9rem 1.1rem;
+            border: 2px solid #e0d9d0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--brown);
+            background: #fdfcfa;
+            transition: all 0.3s ease;
+            outline: none;
+            appearance: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--olive);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(107,142,35,0.12);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #bbb;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        /* Phone field with flag */
+        .phone-wrap {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .phone-prefix {
+            padding: 0.9rem 0.8rem;
+            border: 2px solid #e0d9d0;
+            border-radius: 12px;
+            background: #fdfcfa;
+            font-size: 1rem;
+            color: var(--brown);
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .phone-wrap input {
+            flex: 1;
+        }
+
+        /* Guests selector */
+        .guests-options {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .guest-btn {
+            flex: 1;
+            min-width: 50px;
+            padding: 0.7rem 0.5rem;
+            border: 2px solid #e0d9d0;
+            border-radius: 10px;
+            background: #fdfcfa;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--brown-mid);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: center;
+        }
+
+        .guest-btn:hover {
+            border-color: var(--olive);
+            color: var(--olive);
+        }
+
+        .guest-btn.selected {
+            background: var(--olive);
+            border-color: var(--olive);
+            color: white;
+            box-shadow: 0 4px 12px rgba(107,142,35,0.3);
+        }
+
+        /* Divider */
+        .divider {
+            border: none;
+            border-top: 2px dashed #e8e0d8;
+            margin: 1.8rem 0;
+        }
+
+        /* Submit button */
+        .btn-submit {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--olive) 0%, var(--olive-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(107,142,35,0.35);
+            margin-top: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 30px rgba(107,142,35,0.5);
+        }
+
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+
+        .btn-submit:active {
+            transform: translateY(-1px);
+        }
+
+        /* ── SUCCESS STATE ── */
+        .success-msg {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            animation: fadeInUp 0.5s ease both;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .success-msg h3 {
+            color: var(--olive);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .success-msg p {
+            color: var(--brown-mid);
+            font-size: 1.1rem;
+        }
+
+        .success-ref {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.6rem 1.5rem;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            border-radius: 50px;
+            font-weight: 700;
+            color: var(--brown);
+            font-size: 1rem;
+        }
+
+        /* ── INFO PANEL ── */
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeInUp 0.6s ease 0.3s both;
+        }
+
+        .info-card {
+            background: rgba(255,255,255,0.92);
+            border-radius: 20px;
+            padding: 1.8rem;
+            box-shadow: 0 10px 30px rgba(107,142,35,0.12);
+            border: 1px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 40px rgba(107,142,35,0.22);
+        }
+
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+        }
+
+        .info-card h3 {
+            color: var(--olive);
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-card p, .info-card li {
+            color: var(--brown-mid);
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-card ul li::before {
+            content: '🌿 ';
+        }
+
+        .hours-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.4rem 1rem;
+        }
+
+        .hour-row {
+            display: contents;
+        }
+
+        .hour-day {
+            font-weight: 600;
+            color: var(--olive-dark);
+            font-size: 0.95rem;
+        }
+
+        .hour-time {
+            color: var(--brown-mid);
+            font-size: 0.95rem;
+        }
+
+        .whatsapp-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #25d366, #128c50);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 18px rgba(37,211,102,0.35);
+            margin-top: 0.5rem;
+        }
+
+        .whatsapp-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(37,211,102,0.5);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: linear-gradient(135deg, var(--olive) 0%, var(--olive-dark) 100%);
+            color: white;
+            text-align: center;
+            padding: 2.5rem 1rem;
+            box-shadow: 0 -5px 20px rgba(107,142,35,0.3);
+            margin-top: 2rem;
+        }
+
+        footer a { color: var(--gold); text-decoration: none; }
+        footer p { font-size: 1.1rem; }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50%       { transform: translateY(-10px) rotate(180deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .shake { animation: shake 0.4s ease; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .field-row {
+                grid-template-columns: 1fr;
+            }
+
+            nav a {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .page-wrapper {
+                padding: 2.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🍽 Restaurant Salma</h1>
+    <p>Authentique cuisine marocaine • Sefrou 🌿✨</p>
+</header>
+
+<nav>
+    <a href="index.html">Accueil</a>
+    <a href="index.html#menu">Menu</a>
+    <a href="reservation.html" class="active">Réservation</a>
+    <a href="index.html#contact">Contact</a>
+</nav>
+
+<div class="page-wrapper">
+    <h2 class="page-title">🗓 Réservez votre Table</h2>
+    <p class="page-subtitle">Vivez l'expérience culinaire marocaine authentique à Sefrou</p>
+
+    <div class="form-grid">
+
+        <!-- ── FORM ── -->
+        <div class="form-card" id="formContainer">
+
+            <div class="form-section-title">👤 Informations Personnelles</div>
+
+            <div class="field-row">
+                <div class="field-group">
+                    <label>Prénom *</label>
+                    <input type="text" id="prenom" placeholder="ex: Salma" autocomplete="given-name">
+                </div>
+                <div class="field-group">
+                    <label>Nom *</label>
+                    <input type="text" id="nom" placeholder="ex: Alaoui" autocomplete="family-name">
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label>📧 Email *</label>
+                <input type="email" id="email" placeholder="votre@email.com" autocomplete="email">
+            </div>
+
+            <div class="field-group">
+                <label>📞 Numéro de Téléphone *</label>
+                <div class="phone-wrap">
+                    <span class="phone-prefix">🇲🇦 +212</span>
+                    <input type="tel" id="telephone" placeholder="06 00 00 00 00" maxlength="13" autocomplete="tel">
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="form-section-title">🗓 Détails de la Réservation</div>
+
+            <div class="field-row">
+                <div class="field-group">
+                    <label>📅 Date *</label>
+                    <input type="date" id="date">
+                </div>
+                <div class="field-group">
+                    <label>🕐 Heure *</label>
+                    <select id="heure">
+                        <option value="">-- Choisir --</option>
+                        <option value="12:00">12:00</option>
+                        <option value="12:30">12:30</option>
+                        <option value="13:00">13:00</option>
+                        <option value="13:30">13:30</option>
+                        <option value="14:00">14:00</option>
+                        <option value="19:00">19:00</option>
+                        <option value="19:30">19:30</option>
+                        <option value="20:00">20:00</option>
+                        <option value="20:30">20:30</option>
+                        <option value="21:00">21:00</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label>👥 Nombre de Personnes *</label>
+                <div class="guests-options">
+                    <div class="guest-btn" onclick="selectGuests(this, 1)">1</div>
+                    <div class="guest-btn" onclick="selectGuests(this, 2)">2</div>
+                    <div class="guest-btn" onclick="selectGuests(this, 3)">3</div>
+                    <div class="guest-btn" onclick="selectGuests(this, 4)">4</div>
+                    <div class="guest-btn" onclick="selectGuests(this, 5)">5</div>
+                    <div class="guest-btn" onclick="selectGuests(this, 6)">6</div>
+                    <div class="guest-btn" onclick="selectGuests(this, 8)">8+</div>
+                </div>
+                <input type="hidden" id="guests" value="">
+            </div>
+
+            <div class="field-group">
+                <label>💬 Demande Spéciale (optionnel)</label>
+                <textarea id="notes" placeholder="Allergie, occasion spéciale, préférence de table..."></textarea>
+            </div>
+
+            <button class="btn-submit" onclick="soumettreReservation()">
+                ✅ Confirmer la Réservation
+            </button>
+        </div>
+
+        <!-- ── SUCCESS (hidden) ── -->
+        <div class="success-msg" id="successMsg">
+            <span class="success-icon">🎉</span>
+            <h3>Réservation Confirmée !</h3>
+            <p>Merci <strong id="clientName"></strong>, votre table est réservée.</p>
+            <p style="margin-top:0.5rem;">Nous vous contacterons au <strong id="clientPhone"></strong> pour confirmation.</p>
+            <div class="success-ref" id="refNumber"></div>
+            <br>
+            <a href="index.html" style="display:inline-block; margin-top:1.5rem; color: var(--olive); font-weight:600; text-decoration:none;">
+                ← Retour au site
+            </a>
+        </div>
+
+        <!-- ── INFO PANEL ── -->
+        <div class="info-panel">
+
+            <div class="info-card">
+                <h3>🕐 Horaires d'Ouverture</h3>
+                <div class="hours-grid">
+                    <span class="hour-day">Lundi – Vendredi</span>
+                    <span class="hour-time">12:00 – 15:00 / 19:00 – 22:00</span>
+                    <span class="hour-day">Samedi</span>
+                    <span class="hour-time">12:00 – 23:00</span>
+                    <span class="hour-day">Dimanche</span>
+                    <span class="hour-time">12:00 – 21:00</span>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>🌿 Nos Spécialités</h3>
+                <ul>
+                    <li>Tajine Poulet Citron Confit</li>
+                    <li>Couscous Royal aux 7 Légumes</li>
+                    <li>Grillades Mixtes au Feu de Bois</li>
+                    <li>Pastilla aux Pigeons & Amandes</li>
+                    <li>Thé à la Menthe Fraîche</li>
+                </ul>
+            </div>
+
+            <div class="info-card">
+                <h3>📍 Nous Trouver</h3>
+                <p>📍 Sefrou, Maroc</p>
+                <p>📞 <a href="tel:+212613519641" style="color: var(--olive); font-weight:600;">06 13519641</a></p>
+                <a href="https://wa.me/212613519641" class="whatsapp-btn" target="_blank">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                    Réserver via WhatsApp
+                </a>
+            </div>
+
+            <div class="info-card">
+                <h3>ℹ️ À Savoir</h3>
+                <ul>
+                    <li>Réservation conseillée le week-end</li>
+                    <li>Groupes de +10 : contactez-nous</li>
+                    <li>Parking disponible à proximité</li>
+                    <li>Espace privatisable pour événements</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<footer id="contact">
+    <p>📍 Sefrou - Maroc | 📞 <a href="tel:+212600000000">06 00 00 00 00</a></p>
+    <p style="margin-top:0.8rem; opacity:0.8;">© 2024 Restaurant Salma - Authentique & Savoureux</p>
+</footer>
+
+<script>
+    let selectedGuests = '';
+
+    // Set min date to today
+    const dateInput = document.getElementById('date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+
+    function selectGuests(el, count) {
+        document.querySelectorAll('.guest-btn').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedGuests = count;
+        document.getElementById('guests').value = count;
+    }
+
+    function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function validatePhone(phone) {
+        return /^[0-9\s]{8,13}$/.test(phone.trim());
+    }
+
+    function shakeField(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('shake');
+        void el.offsetWidth;
+        el.classList.add('shake');
+        el.style.borderColor = '#e53935';
+        setTimeout(() => el.style.borderColor = '', 1500);
+    }
+
+    function soumettreReservation() {
+        const prenom    = document.getElementById('prenom').value.trim();
+        const nom       = document.getElementById('nom').value.trim();
+        const email     = document.getElementById('email').value.trim();
+        const telephone = document.getElementById('telephone').value.trim();
+        const date      = document.getElementById('date').value;
+        const heure     = document.getElementById('heure').value;
+        const guests    = document.getElementById('guests').value;
+
+        // Validation
+        if (!prenom)               { shakeField('prenom');    return; }
+        if (!nom)                  { shakeField('nom');       return; }
+        if (!email || !validateEmail(email)) { shakeField('email'); return; }
+        if (!telephone || !validatePhone(telephone)) { shakeField('telephone'); return; }
+        if (!date)                 { shakeField('date');      return; }
+        if (!heure)                { shakeField('heure');     return; }
+        if (!guests) {
+            document.querySelector('.guests-options').style.outline = '3px solid #e53935';
+            document.querySelector('.guests-options').style.borderRadius = '10px';
+            setTimeout(() => document.querySelector('.guests-options').style.outline = '', 1500);
+            return;
+        }
+
+        // Generate reference
+        const ref = 'SALMA-' + Date.now().toString(36).toUpperCase();
+
+        // Show success
+        document.getElementById('formContainer').style.display = 'none';
+        const success = document.getElementById('successMsg');
+        success.style.display = 'block';
+        document.getElementById('clientName').textContent = prenom + ' ' + nom;
+        document.getElementById('clientPhone').textContent = '+212 ' + telephone;
+        document.getElementById('refNumber').textContent = '📋 Ref: ' + ref;
+    }
+
+    // Format phone input
+    document.getElementById('telephone').addEventListener('input', function() {
+        this.value = this.value.replace(/[^0-9\s]/g, '');
+    });
+</script>
+
+</body>
+</html>
